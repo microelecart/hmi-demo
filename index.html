@@ -1,249 +1,442 @@
+
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HMI PANEL</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Industrial Laboratory SCADA</title>
 <style>
-  :root{
-    --bg:#f2f2f0;--pnl:#fff;--bd:#1a1a1a;
-    --ink:#111;--dim:#555;--gr:#0a7d3a;--rd:#c41e3a;--yl:#a06a00;--bl:#0055aa;
-  }
-  *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%;overflow:hidden}
-  body{
-    font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink);
-    padding:10px;display:flex;flex-direction:column;gap:10px;
-  }
-
-  /* ===== TOP BAR ===== */
-  .top{
-    flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:14px;
-    background:var(--pnl);border:3px solid var(--bd);padding:8px 16px;
-  }
-  .brand{display:flex;align-items:center;gap:12px}
-  .logo{width:44px;height:44px;background:var(--bd);display:grid;place-items:center;flex-shrink:0}
-  .logo svg{width:26px;height:26px;stroke:#fff;fill:none;stroke-width:2.5}
-  .brand h1{font-size:24px;font-weight:900;letter-spacing:1px;text-transform:uppercase;line-height:1}
-  .brand span{font-size:11px;color:var(--dim);letter-spacing:2px;font-weight:700}
-  .pill{display:flex;align-items:center;gap:8px;border:3px solid var(--gr);
-    padding:6px 16px;font-size:16px;font-weight:900;color:var(--gr);text-transform:uppercase}
-  .dot{width:12px;height:12px;background:var(--gr);animation:pl 1.4s infinite}
-  @keyframes pl{50%{opacity:.15}}
-
-  /* ===== GRID (fills remaining height) ===== */
-  .grid{
-    flex:1 1 auto;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;
-    gap:10px;min-height:0;
-  }
-
-  /* ===== CARD ===== */
-  .card{background:var(--pnl);border:3px solid var(--bd);display:flex;flex-direction:column;min-height:0}
-  .card h2{
-    flex:0 0 auto;font-size:17px;font-weight:900;color:#fff;background:var(--bd);
-    letter-spacing:2px;text-transform:uppercase;padding:6px 14px;
-  }
-  .body{flex:1 1 auto;padding:10px;min-height:0;display:flex;flex-direction:column;justify-content:space-between}
-
-  /* ===== SENSORS ===== */
-  .sensors{flex:1 1 auto;display:grid;grid-template-columns:1fr 1fr;gap:10px;min-height:0}
-  .sensor{border:3px solid var(--bd);padding:8px 12px;background:#fafafa;
-    display:flex;flex-direction:column;justify-content:center;min-height:0}
-  .sensor .label{font-size:14px;font-weight:900;color:var(--dim);letter-spacing:2px;
-    text-transform:uppercase;margin-bottom:4px}
-  .sensor .val{font-size:44px;font-weight:900;line-height:1;direction:ltr;text-align:left;
-    font-variant-numeric:tabular-nums}
-  .sensor .val small{font-size:18px;color:var(--dim);font-weight:700;margin-left:4px}
-  .bar{height:10px;background:#ddd;border:2px solid var(--bd);margin-top:8px;overflow:hidden}
-  .bar i{display:block;height:100%;transition:width .6s}
-
-  /* ===== CONTROLS ===== */
-  .ctrl{
-    display:flex;align-items:center;justify-content:space-between;gap:10px;
-    border:3px solid var(--bd);padding:6px 12px;background:#fafafa;flex:1 1 auto;min-height:0;
-  }
-  .card .body>.ctrl,.card .body>.motor{margin-bottom:6px}
-  .card .body>.ctrl:last-child,.card .body>.motor:last-child{margin-bottom:0}
-  .ctrl .info{display:flex;align-items:center;gap:10px;min-width:0}
-  .ctrl .bg{width:40px;height:40px;border:3px solid var(--bd);display:grid;place-items:center;
-    flex-shrink:0;background:var(--ink);color:#fff;font-size:14px;font-weight:900}
-  .ctrl b{display:block;font-size:18px;font-weight:900;line-height:1.1;white-space:nowrap}
-  .ctrl small{font-size:11px;color:var(--dim);font-weight:700;letter-spacing:1px;text-transform:uppercase}
-
-  /* ===== SWITCH ===== */
-  .sw{position:relative;display:inline-block;width:72px;height:38px;flex-shrink:0}
-  .sw input{opacity:0;width:0;height:0}
-  .sl{position:absolute;cursor:pointer;inset:0;background:#fff;border:3px solid var(--bd);transition:.2s}
-  .sl::before{content:'';position:absolute;width:26px;height:26px;right:3px;top:3px;
-    background:var(--bd);transition:.2s}
-  .sw input:checked+.sl{background:var(--gr);border-color:var(--gr)}
-  .sw input:checked+.sl::before{transform:translateX(-34px);background:#fff}
-  .sw.dn input:checked+.sl{background:var(--rd);border-color:var(--rd)}
-
-  /* ===== MOTOR SPEED ===== */
-  .motor{display:flex;align-items:center;gap:12px;border:3px solid var(--bd);
-    padding:6px 12px;background:#fafafa;flex:1 1 auto;min-height:0}
-  .motor label{font-size:15px;font-weight:900;letter-spacing:1px;text-transform:uppercase;flex-shrink:0}
-  input[type=range]{-webkit-appearance:none;flex:1;height:10px;background:#ddd;border:2px solid var(--bd);outline:none}
-  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;
-    background:var(--ink);cursor:pointer;border:3px solid #fff;box-shadow:0 0 0 2px var(--bd)}
-  .rpm{font-size:18px;font-weight:900;min-width:110px;text-align:right;direction:ltr;
-    font-variant-numeric:tabular-nums}
-
-  /* ===== FOOTER ===== */
-  .foot{
-    flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:14px;
-    background:var(--pnl);border:3px solid var(--bd);padding:6px 16px;
-  }
-  .leds{display:flex;gap:16px;flex-wrap:wrap}
-  .led{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:900;letter-spacing:1px}
-  .led i{width:12px;height:12px;background:#ccc;border:2px solid var(--bd);transition:.2s}
-  .led.on i{background:var(--gr);border-color:var(--gr)}
-  .led.wn.on i{background:var(--yl);border-color:var(--yl)}
-  .led.rd.on i{background:var(--rd);border-color:var(--rd)}
-  .clk{font-size:22px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:2px;direction:ltr}
+*{box-sizing:border-box}
+:root{
+ --bg:#0b1220;--panel:#131e30;--panel2:#18263a;
+ --border:#29394e;--text:#e8eef7;--muted:#91a2b8;
+ --green:#20bd87;--blue:#4b9de8;--yellow:#e8ad4b;
+ --red:#e45c65;
+}
+html,body{margin:0;width:100%;height:100%;overflow:hidden}
+body{
+ background:var(--bg);color:var(--text);
+ font-family:Tahoma,Arial,sans-serif;
+ font-size:13px;
+}
+.app{
+ width:100vw;height:100vh;min-height:600px;
+ padding:12px;display:flex;flex-direction:column;gap:9px;
+ overflow:hidden;
+}
+.header{
+ height:64px;flex-shrink:0;background:var(--panel);
+ border:1px solid var(--border);border-radius:10px;
+ display:flex;align-items:center;justify-content:space-between;
+ padding:0 18px;
+}
+.brand{display:flex;align-items:center;gap:13px}
+.logo{
+ width:42px;height:42px;border-radius:9px;
+ display:grid;place-items:center;
+ background:#173d42;color:var(--green);font-size:24px;
+}
+.brand h1{font-size:17px;margin:0 0 5px}
+.brand small,.muted{color:var(--muted)}
+.header-info{display:flex;align-items:center;gap:20px}
+.status{display:flex;align-items:center;gap:7px;color:var(--green)}
+.dot{width:8px;height:8px;background:var(--green);border-radius:50%}
+.clock{font-size:15px;font-weight:bold;direction:ltr}
+.summary{
+ display:grid;grid-template-columns:repeat(4,1fr);
+ gap:9px;height:82px;flex-shrink:0;
+}
+.card,.panel{
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:9px;min-width:0;
+}
+.summary .card{padding:10px 14px}
+.label{font-size:11px;color:var(--muted)}
+.value{font-size:25px;font-weight:bold;margin:7px 0 3px}
+.green{color:var(--green)}
+.yellow{color:var(--yellow)}
+.red{color:var(--red)}
+.main{
+ flex:1;min-height:0;
+ display:grid;grid-template-columns:1.12fr 1.45fr 1fr;
+ grid-template-rows:1fr 1fr;gap:9px;
+}
+.panel{padding:12px;min-height:0;overflow:hidden}
+.panel-title{
+ font-size:13px;font-weight:bold;
+ display:flex;align-items:center;justify-content:space-between;
+ margin-bottom:11px;
+}
+.tag{
+ padding:4px 8px;border-radius:5px;
+ background:#183a35;color:var(--green);font-size:10px;
+}
+.sensors{
+ grid-column:1;grid-row:1;
+}
+.sensor-grid{
+ display:grid;grid-template-columns:1fr 1fr;gap:8px;
+}
+.sensor{
+ background:var(--panel2);border:1px solid var(--border);
+ border-radius:7px;padding:10px;min-height:77px;
+}
+.sensor-name{font-size:11px;color:var(--muted)}
+.sensor-value{font-size:21px;font-weight:bold;margin-top:9px}
+.unit{font-size:11px;color:var(--muted);font-weight:normal}
+.equipment{grid-column:2;grid-row:1}
+.equipment-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.eq{
+ display:flex;align-items:center;justify-content:space-between;
+ gap:8px;background:var(--panel2);border-radius:7px;
+ padding:11px;min-height:70px;border:1px solid var(--border);
+}
+.eq-name{font-size:12px;font-weight:bold;margin-bottom:6px}
+.eq-desc{font-size:10px;color:var(--muted)}
+.eq-state{font-size:10px;color:var(--green);white-space:nowrap}
+.chart{grid-column:3;grid-row:1}
+canvas{width:100%;height:calc(100% - 35px);display:block}
+.controls{grid-column:1;grid-row:2}
+.output-list{display:flex;flex-direction:column;gap:8px}
+.output{
+ display:flex;justify-content:space-between;align-items:center;
+ background:var(--panel2);border-radius:7px;padding:9px 11px;
+ min-height:39px;
+}
+.output-name{font-size:11px}
+.toggle{
+ width:37px;height:20px;border-radius:20px;
+ border:0;background:#475569;position:relative;cursor:pointer;
+}
+.toggle:after{
+ content:"";position:absolute;top:3px;right:3px;
+ width:14px;height:14px;border-radius:50%;
+ background:white;transition:.2s;
+}
+.toggle.on{background:var(--green)}
+.toggle.on:after{right:20px}
+.tests{grid-column:2;grid-row:2}
+.test{margin:13px 0 17px}
+.test-head{display:flex;justify-content:space-between;gap:8px;font-size:11px}
+.progress{
+ height:7px;background:#26374c;border-radius:10px;
+ overflow:hidden;margin-top:9px;
+}
+.progress i{display:block;height:100%;background:var(--green)}
+.test-info{font-size:10px;color:var(--muted);margin-top:5px}
+.alarms{grid-column:3;grid-row:2}
+.alarm{
+ background:var(--panel2);border-radius:6px;
+ padding:10px;margin-bottom:8px;
+ border-right:3px solid var(--yellow);
+ font-size:11px;line-height:1.9;
+}
+.alarm.critical{border-color:var(--red)}
+.alarm-time{color:var(--muted);font-size:10px}
+.footer{
+ height:27px;flex-shrink:0;display:flex;
+ justify-content:space-between;align-items:center;
+ color:var(--muted);font-size:10px;padding:0 4px;
+}
+button{font-family:inherit;color:inherit}
+@media(max-width:1100px){
+ body{overflow:auto}
+ html,body{height:auto;min-height:100%}
+ .app{height:auto;min-height:100vh;overflow:visible}
+ .main{grid-template-columns:1fr 1fr;grid-template-rows:auto}
+ .panel{min-height:260px}
+ .sensors,.equipment,.chart,.controls,.tests,.alarms{
+  grid-column:auto;grid-row:auto
+ }
+ .summary{height:auto}
+}
+@media(max-width:650px){
+ .summary{grid-template-columns:1fr 1fr}
+ .main{grid-template-columns:1fr}
+ .header-info{gap:7px;font-size:10px}
+ .brand h1{font-size:13px}
+}
 </style>
 </head>
 <body>
+<div class="app">
 
-<!-- ===== TOP BAR ===== -->
-<header class="top">
-  <div class="brand">
-    <div class="logo"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18"/><path d="M9 9h6v6H9z"/></svg></div>
-    <div><h1>Control Panel</h1><span>INDUSTRIAL SYSTEM</span></div>
+<header class="header">
+ <div class="brand">
+  <div class="logo">▦</div>
+  <div>
+   <h1>سامانه مانیتورینگ صنعتی آزمایشگاه</h1>
+   <small>Industrial Laboratory Monitoring System</small>
   </div>
-  <div class="pill"><span class="dot"></span>System Online</div>
+ </div>
+ <div class="header-info">
+  <div class="status"><span class="dot"></span> سیستم آنلاین</div>
+  <div class="muted">ارتباط کنترلر: برقرار</div>
+  <div class="clock" id="clock">00:00:00</div>
+ </div>
 </header>
 
-<!-- ===== 2x2 GRID ===== -->
-<div class="grid">
+<section class="summary">
+ <div class="card">
+  <div class="label">تجهیزات فعال</div>
+  <div class="value green">۴ / ۵</div>
+  <div class="label">تجهیزات متصل به سامانه</div>
+ </div>
+ <div class="card">
+  <div class="label">آزمون‌های در حال اجرا</div>
+  <div class="value">۳</div>
+  <div class="label">آزمون فعال آزمایشگاهی</div>
+ </div>
+ <div class="card">
+  <div class="label">هشدارهای فعال</div>
+  <div class="value yellow" id="alarmCount">۲</div>
+  <div class="label">نیازمند بررسی اپراتور</div>
+ </div>
+ <div class="card">
+  <div class="label">وضعیت ثبت اطلاعات</div>
+  <div class="value green">فعال</div>
+  <div class="label">ذخیره‌سازی داده‌ها</div>
+ </div>
+</section>
 
-  <!-- TEMP & HUMIDITY -->
-  <section class="card">
-    <h2>Temperature &amp; Humidity</h2>
-    <div class="body">
-      <div class="sensors">
-        <div class="sensor">
-          <div class="label">Temp</div>
-          <div class="val" id="v-temp">72.4 <small>&deg;C</small></div>
-          <div class="bar"><i id="b-temp" style="width:72%;background:#c41e3a"></i></div>
-        </div>
-        <div class="sensor">
-          <div class="label">Humidity</div>
-          <div class="val" id="v-hum">48 <small>%</small></div>
-          <div class="bar"><i id="b-hum" style="width:48%;background:#0055aa"></i></div>
-        </div>
-      </div>
-    </div>
-  </section>
+<main class="main">
 
-  <!-- PRESSURE & ANGLE -->
-  <section class="card">
-    <h2>Pressure &amp; Angle</h2>
-    <div class="body">
-      <div class="sensors">
-        <div class="sensor">
-          <div class="label">Pressure</div>
-          <div class="val" id="v-pres">6.8 <small>bar</small></div>
-          <div class="bar"><i id="b-pres" style="width:68%;background:#0a7d3a"></i></div>
-        </div>
-        <div class="sensor">
-          <div class="label">Angle</div>
-          <div class="val" id="v-ang">34.5 <small>&deg;</small></div>
-          <div class="bar"><i id="b-ang" style="width:38%;background:#a06a00"></i></div>
-        </div>
-      </div>
-    </div>
-  </section>
+<!-- SENSOR PANEL -->
+<section class="panel sensors">
+ <div class="panel-title">
+  <span>اندازه‌گیری لحظه‌ای</span>
+  <span class="tag">LIVE DATA</span>
+ </div>
+ <div class="sensor-grid">
+  <div class="sensor">
+   <div class="sensor-name">دمای محفظه رطوبت</div>
+   <div class="sensor-value" id="temp">35.2 <span class="unit">°C</span></div>
+  </div>
+  <div class="sensor">
+   <div class="sensor-name">رطوبت نسبی</div>
+   <div class="sensor-value" id="humidity">65 <span class="unit">%</span></div>
+  </div>
+  <div class="sensor">
+   <div class="sensor-name">دمای انکوباتور</div>
+   <div class="sensor-value" id="incubator">37.0 <span class="unit">°C</span></div>
+  </div>
+  <div class="sensor">
+   <div class="sensor-name">فشار آزمون</div>
+   <div class="sensor-value" id="pressure">4.2 <span class="unit">bar</span></div>
+  </div>
+  <div class="sensor">
+   <div class="sensor-name">زاویه</div>
+   <div class="sensor-value" id="angle">45.0 <span class="unit">°</span></div>
+  </div>
+  <div class="sensor">
+   <div class="sensor-name">ارتعاش</div>
+   <div class="sensor-value" id="vibration">2.4 <span class="unit">mm/s</span></div>
+  </div>
+  <div class="sensor">
+   <div class="sensor-name">ارتفاع</div>
+   <div class="sensor-value" id="height">125 <span class="unit">mm</span></div>
+  </div>
+  <div class="sensor">
+   <div class="sensor-name">جریان ورودی</div>
+   <div class="sensor-value" id="current">12.0 <span class="unit">mA</span></div>
+  </div>
+ </div>
+</section>
 
-  <!-- AC OUTPUTS -->
-  <section class="card">
-    <h2>AC Outputs</h2>
-    <div class="body">
-      <div class="ctrl">
-        <div class="info"><div class="bg">M1</div><div><b>AC Motor</b><small>Output</small></div></div>
-        <label class="sw"><input type="checkbox" id="motor" onchange="lg('MOTOR',this.checked,'led-m')"><span class="sl"></span></label>
-      </div>
-      <div class="ctrl">
-        <div class="info"><div class="bg">H1</div><div><b>Heater</b><small>Output</small></div></div>
-        <label class="sw dn"><input type="checkbox" id="heat" onchange="lg('HEATER',this.checked,'led-h')"><span class="sl"></span></label>
-      </div>
-      <div class="motor">
-        <label>Speed</label>
-        <input type="range" id="rpm" min="0" max="1500" value="900" oninput="document.getElementById('rv').textContent=this.value+' RPM'">
-        <span class="rpm" id="rv">900 RPM</span>
-      </div>
-    </div>
-  </section>
+<!-- EQUIPMENT PANEL -->
+<section class="panel equipment">
+ <div class="panel-title">
+  <span>وضعیت تجهیزات آزمایشگاه</span>
+  <span class="tag">EQUIPMENT STATUS</span>
+ </div>
+ <div class="equipment-list">
+  <div class="eq">
+   <div><div class="eq-name">محفظه رطوبت</div><div class="eq-desc">فن، مه‌ساز و کنترل دما</div></div>
+   <span class="eq-state">● فعال</span>
+  </div>
+  <div class="eq">
+   <div><div class="eq-name">انکوباتور دمایی</div><div class="eq-desc">کنترل دمای محفظه</div></div>
+   <span class="eq-state">● فعال</span>
+  </div>
+  <div class="eq">
+   <div><div class="eq-name">دستگاه ارتعاش</div><div class="eq-desc">پایش ارتعاش مکانیکی</div></div>
+   <span class="eq-state">● فعال</span>
+  </div>
+  <div class="eq">
+   <div><div class="eq-name">تست شیر برقی</div><div class="eq-desc">اندازه‌گیری فشار</div></div>
+   <span class="eq-state">● فعال</span>
+  </div>
+  <div class="eq">
+   <div><div class="eq-name">اندازه‌گیری زاویه</div><div class="eq-desc">سنسور موقعیت</div></div>
+   <span class="eq-state">● آماده</span>
+  </div>
+  <div class="eq">
+   <div><div class="eq-name">اندازه‌گیری ارتفاع</div><div class="eq-desc">سنسور جابه‌جایی</div></div>
+   <span class="eq-state">● آماده</span>
+  </div>
+ </div>
+</section>
 
-  <!-- DC OUTPUTS -->
-  <section class="card">
-    <h2>DC Outputs</h2>
-    <div class="body">
-      <div class="ctrl">
-        <div class="info"><div class="bg">SV1</div><div><b>Solenoid 1</b><small>Valve</small></div></div>
-        <label class="sw"><input type="checkbox" id="sv1" onchange="lg('SV1',this.checked,'led-s1')"><span class="sl"></span></label>
-      </div>
-      <div class="ctrl">
-        <div class="info"><div class="bg">SV2</div><div><b>Solenoid 2</b><small>Valve</small></div></div>
-        <label class="sw dn"><input type="checkbox" id="sv2" onchange="lg('SV2',this.checked,'led-s2')"><span class="sl"></span></label>
-      </div>
-      <div class="ctrl">
-        <div class="info"><div class="bg">D1</div><div><b>DC Output 1</b><small>Channel</small></div></div>
-        <label class="sw"><input type="checkbox" id="o1" onchange="lg('D1',this.checked,'led-o1')"><span class="sl"></span></label>
-      </div>
-      <div class="ctrl">
-        <div class="info"><div class="bg">D2</div><div><b>DC Output 2</b><small>Channel</small></div></div>
-        <label class="sw"><input type="checkbox" id="o2" onchange="lg('D2',this.checked,'led-o2')"><span class="sl"></span></label>
-      </div>
-    </div>
-  </section>
+<!-- CHART PANEL -->
+<section class="panel chart">
+ <div class="panel-title">
+  <span>روند تغییرات دما</span>
+  <span class="tag">TREND</span>
+ </div>
+ <canvas id="chart" width="600" height="350"></canvas>
+</section>
 
+<!-- OUTPUT PANEL -->
+<section class="panel controls">
+ <div class="panel-title">
+  <span>کنترل خروجی‌ها</span>
+  <span class="tag">OUTPUT CONTROL</span>
+ </div>
+ <div class="output-list" id="outputs">
+  <div class="output">
+   <span class="output-name">فن ۱۲ ولت محفظه</span>
+   <button class="toggle on" aria-label="تغییر وضعیت فن"></button>
+  </div>
+  <div class="output">
+   <span class="output-name">مه‌ساز سرد</span>
+   <button class="toggle on" aria-label="تغییر وضعیت مه ساز"></button>
+  </div>
+  <div class="output">
+   <span class="output-name">شیر برقی</span>
+   <button class="toggle" aria-label="تغییر وضعیت شیر"></button>
+  </div>
+  <div class="output">
+   <span class="output-name">هیتر محفظه</span>
+   <button class="toggle on" aria-label="تغییر وضعیت هیتر"></button>
+  </div>
+  <div class="output">
+   <span class="output-name">فرمان دستگاه ارتعاش</span>
+   <button class="toggle" aria-label="تغییر وضعیت ارتعاش"></button>
+  </div>
+ </div>
+ <div class="muted" style="font-size:10px;margin-top:10px">
+  کنترل خروجی‌ها در این نسخه نمایشی است.
+ </div>
+</section>
+
+<!-- TEST PANEL -->
+<section class="panel tests">
+ <div class="panel-title">
+  <span>مدیریت آزمون‌ها</span>
+  <span class="tag">TEST MANAGEMENT</span>
+ </div>
+ <div class="test">
+  <div class="test-head"><b>آزمون عملکرد شیر برقی</b><span>۴ ساعت</span></div>
+  <div class="progress"><i style="width:58%"></i></div>
+  <div class="test-info">پیشرفت: ۵۸٪ · وضعیت: در حال اجرا</div>
+ </div>
+ <div class="test">
+  <div class="test-head"><b>آزمون پایداری محفظه رطوبت</b><span>۳۰ روز</span></div>
+  <div class="progress"><i style="width:22%"></i></div>
+  <div class="test-info">پیشرفت: ۲۲٪ · وضعیت: در حال اجرا</div>
+ </div>
+ <div class="test">
+  <div class="test-head"><b>آزمون ارتعاش مکانیکی</b><span>۴ ساعت</span></div>
+  <div class="progress"><i style="width:76%"></i></div>
+  <div class="test-info">پیشرفت: ۷۶٪ · وضعیت: در حال اجرا</div>
+ </div>
+</section>
+
+<!-- ALARM PANEL -->
+<section class="panel alarms">
+ <div class="panel-title">
+  <span>هشدارها و رخدادهای اخیر</span>
+  <span class="tag">EVENTS</span>
+ </div>
+ <div class="alarm">
+  <div><b class="yellow">● هشدار رطوبت</b></div>
+  رطوبت محفظه به محدوده هشدار نزدیک شده است.
+  <div class="alarm-time">۱۰:۲۲:۱۵ · محفظه رطوبت</div>
+ </div>
+ <div class="alarm">
+  <div><b class="yellow">● هشدار سنسور</b></div>
+  بررسی اتصال سنسور ارتعاش توصیه می‌شود.
+  <div class="alarm-time">۱۰:۱۸:۴۰ · دستگاه ارتعاش</div>
+ </div>
+ <div class="alarm critical">
+  <div><b class="red">● رخداد ثبت‌شده</b></div>
+  آخرین آزمون با موفقیت در سامانه ثبت شد.
+  <div class="alarm-time">۱۰:۰۵:۲۰ · مدیریت آزمون</div>
+ </div>
+</section>
+
+</main>
+
+<footer class="footer">
+ <span>Industrial Laboratory Monitoring System</span>
+ <span>نسخه نمایشی · داده‌ها شبیه‌سازی‌شده هستند</span>
+ <span id="update">آخرین به‌روزرسانی: --:--:--</span>
+</footer>
 </div>
 
-<!-- ===== FOOTER ===== -->
-<footer class="foot">
-  <div class="leds">
-    <div class="led" id="led-m"><i></i>MOTOR</div>
-    <div class="led rd" id="led-h"><i></i>HEATER</div>
-    <div class="led" id="led-s1"><i></i>SV1</div>
-    <div class="led rd" id="led-s2"><i></i>SV2</div>
-    <div class="led" id="led-o1"><i></i>D1</div>
-    <div class="led" id="led-o2"><i></i>D2</div>
-    <div class="led wn" id="led-r1"><i></i>R1</div>
-    <div class="led wn" id="led-r2"><i></i>R2</div>
-    <div class="led rd" id="led-r3"><i></i>R3</div>
-  </div>
-  <div class="clk" id="clk">--:--:--</div>
-</footer>
-
 <script>
-setInterval(function(){
-  var d=new Date(),p=function(n){return (n<10?'0':'')+n};
-  document.getElementById('clk').textContent=p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
-},1000);
-
-var S={
-  pres:{v:'v-pres',b:'b-pres',base:6.8,min:0,max:10,dec:1,u:'bar'},
-  temp:{v:'v-temp',b:'b-temp',base:72.4,min:20,max:100,dec:1,u:'&deg;C'},
-  hum:{v:'v-hum',b:'b-hum',base:48,min:0,max:100,dec:0,u:'%'},
-  ang:{v:'v-ang',b:'b-ang',base:34.5,min:0,max:90,dec:1,u:'&deg;'}
+const $=id=>document.getElementById(id);
+const data={
+ temp:35.2,humidity:65,incubator:37,
+ pressure:4.2,angle:45,vibration:2.4,
+ height:125,current:12
 };
-setInterval(function(){
-  for(var k in S){
-    var s=S[k];
-    s.base+=(Math.random()-0.5)*(s.max-s.min)*0.015;
-    if(s.base<s.min)s.base=s.min;
-    if(s.base>s.max)s.base=s.max;
-    document.getElementById(s.v).innerHTML=s.base.toFixed(s.dec)+' <small>'+s.u+'</small>';
-    document.getElementById(s.b).style.width=((s.base-s.min)/(s.max-s.min)*100)+'%';
-  }
-},1800);
+const history=Array.from({length:45},(_,i)=>
+ 35.2+Math.sin(i*.32)*.35+(Math.random()-.5)*.2
+);
 
-function lg(n,st,led){
-  document.getElementById(led).classList.toggle('on',st);
-  console.log('['+new Date().toLocaleTimeString()+'] '+n+' -> '+(st?'ON':'OFF'));
+function drawChart(){
+ const c=$('chart'),ctx=c.getContext('2d');
+ const w=c.width,h=c.height;
+ ctx.clearRect(0,0,w,h);
+ const color=getComputedStyle(document.body)
+  .getPropertyValue('--border').trim();
+ const muted=getComputedStyle(document.body)
+  .getPropertyValue('--muted').trim();
+ ctx.strokeStyle=color;ctx.lineWidth=1;
+ ctx.font='12px Tahoma';ctx.fillStyle=muted;
+ for(let i=0;i<5;i++){
+  const y=25+i*(h-55)/4;
+  ctx.beginPath();ctx.moveTo(40,y);ctx.lineTo(w-12,y);ctx.stroke();
+  ctx.fillText((37-i*.5).toFixed(1),4,y+4);
+ }
+ ctx.beginPath();ctx.strokeStyle='#20bd87';ctx.lineWidth=3;
+ history.forEach((v,i)=>{
+  const x=40+i*(w-55)/(history.length-1);
+  const y=25+(37-v)/2*(h-55);
+  i?ctx.lineTo(x,y):ctx.moveTo(x,y);
+ });
+ ctx.stroke();
 }
+function tick(){
+ data.temp+=(Math.random()-.5)*.12;
+ data.humidity+=(Math.random()-.5)*.35;
+ data.incubator+=(Math.random()-.5)*.04;
+ data.pressure+=(Math.random()-.5)*.025;
+ data.angle+=(Math.random()-.5)*.2;
+ data.vibration+=(Math.random()-.5)*.06;
+ data.height+=(Math.random()-.5)*.2;
+ data.current+=(Math.random()-.5)*.05;
+
+ const ids={
+  temp:['temp','°C'],humidity:['humidity','%'],
+  incubator:['incubator','°C'],pressure:['pressure','bar'],
+  angle:['angle','°'],vibration:['vibration','mm/s'],
+  height:['height','mm'],current:['current','mA']
+ };
+ Object.entries(ids).forEach(([key,[id,unit]])=>{
+  $(id).innerHTML=data[key].toFixed(1)+' <span class="unit">'+unit+'</span>';
+ });
+ history.push(data.temp);history.shift();
+ drawChart();
+ const now=new Date().toLocaleTimeString('fa-IR');
+ $('clock').textContent=now;
+ $('update').textContent='آخرین به‌روزرسانی: '+now;
+}
+document.querySelectorAll('.toggle').forEach(btn=>{
+ btn.addEventListener('click',()=>btn.classList.toggle('on'));
+});
+drawChart();tick();setInterval(tick,2000);
 </script>
 </body>
 </html>
