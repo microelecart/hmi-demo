@@ -71,9 +71,7 @@ body{
  padding:6px 10px;border-radius:5px;
  background:#183a35;color:var(--green);font-size:16px;font-weight:bold;
 }
-.sensors{
- grid-column:1;grid-row:1;
-}
+.sensors{grid-column:1;grid-row:1}
 .sensor-grid{
  display:grid;grid-template-columns:1fr 1fr;gap:8px;
 }
@@ -95,7 +93,12 @@ body{
 .eq-desc{font-size:16px;color:var(--muted)}
 .eq-state{font-size:17px;color:var(--green);white-space:nowrap;font-weight:bold}
 .chart{grid-column:3;grid-row:1}
-canvas{width:100%;height:calc(100% - 35px);display:block}
+canvas{
+ width:100%;
+ height:calc(100% - 42px);
+ display:block;
+ min-height:180px;
+}
 .controls{grid-column:1;grid-row:2}
 .output-list{display:flex;flex-direction:column;gap:8px}
 .output{
@@ -201,7 +204,6 @@ button{font-family:inherit;color:inherit}
 
 <main class="main">
 
-<!-- SENSOR PANEL -->
 <section class="panel sensors">
  <div class="panel-title">
   <span>اندازه‌گیری لحظه‌ای</span>
@@ -243,7 +245,6 @@ button{font-family:inherit;color:inherit}
  </div>
 </section>
 
-<!-- EQUIPMENT PANEL -->
 <section class="panel equipment">
  <div class="panel-title">
   <span>وضعیت تجهیزات آزمایشگاه</span>
@@ -277,7 +278,6 @@ button{font-family:inherit;color:inherit}
  </div>
 </section>
 
-<!-- CHART PANEL -->
 <section class="panel chart">
  <div class="panel-title">
   <span>روند تغییرات دما</span>
@@ -286,7 +286,6 @@ button{font-family:inherit;color:inherit}
  <canvas id="chart" width="600" height="350"></canvas>
 </section>
 
-<!-- OUTPUT PANEL -->
 <section class="panel controls">
  <div class="panel-title">
   <span>کنترل خروجی‌ها</span>
@@ -319,7 +318,6 @@ button{font-family:inherit;color:inherit}
  </div>
 </section>
 
-<!-- TEST PANEL -->
 <section class="panel tests">
  <div class="panel-title">
   <span>مدیریت آزمون‌ها</span>
@@ -342,7 +340,6 @@ button{font-family:inherit;color:inherit}
  </div>
 </section>
 
-<!-- ALARM PANEL -->
 <section class="panel alarms">
  <div class="panel-title">
   <span>هشدارها و رخدادهای اخیر</span>
@@ -376,38 +373,182 @@ button{font-family:inherit;color:inherit}
 
 <script>
 const $=id=>document.getElementById(id);
+
 const data={
  temp:35.2,humidity:65,incubator:37,
  pressure:4.2,angle:45,vibration:2.4,
  height:125,current:12
 };
+
 const history=Array.from({length:45},(_,i)=>
  35.2+Math.sin(i*.32)*.35+(Math.random()-.5)*.2
 );
 
 function drawChart(){
- const c=$('chart'),ctx=c.getContext('2d');
- const w=c.width,h=c.height;
- ctx.clearRect(0,0,w,h);
- const color=getComputedStyle(document.body)
-  .getPropertyValue('--border').trim();
- const muted=getComputedStyle(document.body)
-  .getPropertyValue('--muted').trim();
- ctx.strokeStyle=color;ctx.lineWidth=2;
- ctx.font='20px Tahoma';ctx.fillStyle=muted;
- for(let i=0;i<5;i++){
-  const y=25+i*(h-55)/4;
-  ctx.beginPath();ctx.moveTo(40,y);ctx.lineTo(w-12,y);ctx.stroke();
-  ctx.fillText((37-i*.5).toFixed(1),4,y+4);
- }
- ctx.beginPath();ctx.strokeStyle='#20bd87';ctx.lineWidth=3;
- history.forEach((v,i)=>{
-  const x=40+i*(w-55)/(history.length-1);
-  const y=25+(37-v)/2*(h-55);
-  i?ctx.lineTo(x,y):ctx.moveTo(x,y);
- });
- ctx.stroke();
+  const canvas = $('chart');
+  if(!canvas) return;
+
+  const rect = canvas.getBoundingClientRect();
+  const cssWidth = Math.max(260, rect.width);
+  const cssHeight = Math.max(180, rect.height);
+  const dpr = Math.max(1, window.devicePixelRatio || 1);
+
+  const targetWidth = Math.round(cssWidth * dpr);
+  const targetHeight = Math.round(cssHeight * dpr);
+
+  if(canvas.width !== targetWidth || canvas.height !== targetHeight){
+    canvas.width = targetWidth;
+    canvas.height = targetHeight;
+  }
+
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, cssWidth, cssHeight);
+
+  const styles = getComputedStyle(document.body);
+  const gridColor = styles.getPropertyValue('--border').trim() || '#29394e';
+  const muted = styles.getPropertyValue('--muted').trim() || '#91a2b8';
+  const textColor = styles.getPropertyValue('--text').trim() || '#e8eef7';
+  const lineColor = '#20bd87';
+
+  const pad = {left:58, right:16, top:24, bottom:38};
+  const plotW = cssWidth - pad.left - pad.right;
+  const plotH = cssHeight - pad.top - pad.bottom;
+
+  if(plotW <= 0 || plotH <= 0) return;
+
+  const values = history.filter(Number.isFinite);
+  if(values.length < 2) return;
+
+  let minValue = Math.min(...values);
+  let maxValue = Math.max(...values);
+  let spread = maxValue - minValue;
+
+  if(spread < 0.4) spread = 0.4;
+
+  const extra = spread * 0.22;
+  minValue -= extra;
+  maxValue += extra;
+
+  const xAt = i =>
+    pad.left + (i / (values.length - 1)) * plotW;
+
+  const yAt = v =>
+    pad.top + ((maxValue - v) / (maxValue - minValue)) * plotH;
+
+  // Grid and Y-axis labels
+  ctx.font = '15px Tahoma, Arial';
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+  ctx.lineWidth = 1;
+
+  for(let i=0; i<=4; i++){
+    const y = pad.top + (i / 4) * plotH;
+    const value = maxValue - (i / 4) * (maxValue - minValue);
+
+    ctx.strokeStyle = gridColor;
+    ctx.beginPath();
+    ctx.moveTo(pad.left, y);
+    ctx.lineTo(cssWidth - pad.right, y);
+    ctx.stroke();
+
+    ctx.fillStyle = muted;
+    ctx.fillText(value.toFixed(1), pad.left - 9, y);
+  }
+
+  // X-axis labels
+  const xLabels = [
+    '۴۵ نمونه قبل',
+    '۳۰ نمونه قبل',
+    '۱۵ نمونه قبل',
+    'اکنون'
+  ];
+
+  ctx.font = '13px Tahoma, Arial';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+
+  xLabels.forEach((label, i) => {
+    const x = pad.left + (i / 3) * plotW;
+    ctx.fillStyle = muted;
+    ctx.fillText(label, x, pad.top + plotH + 10);
+  });
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(pad.left, pad.top, plotW, plotH);
+  ctx.clip();
+
+  // Shaded area below the curve
+  const fill = ctx.createLinearGradient(
+    0, pad.top, 0, pad.top + plotH
+  );
+
+  fill.addColorStop(0, 'rgba(32,189,135,0.22)');
+  fill.addColorStop(1, 'rgba(32,189,135,0.01)');
+
+  ctx.beginPath();
+
+  values.forEach((v, i) => {
+    const x = xAt(i);
+    const y = yAt(v);
+
+    if(i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+
+  ctx.lineTo(xAt(values.length - 1), pad.top + plotH);
+  ctx.lineTo(xAt(0), pad.top + plotH);
+  ctx.closePath();
+
+  ctx.fillStyle = fill;
+  ctx.fill();
+
+  // Main temperature line
+  ctx.beginPath();
+
+  values.forEach((v, i) => {
+    const x = xAt(i);
+    const y = yAt(v);
+
+    if(i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+
+  ctx.strokeStyle = lineColor;
+  ctx.lineWidth = 3;
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  ctx.stroke();
+
+  // Latest point marker
+  const lastX = xAt(values.length - 1);
+  const lastY = yAt(values[values.length - 1]);
+
+  ctx.beginPath();
+  ctx.arc(lastX, lastY, 5, 0, Math.PI * 2);
+  ctx.fillStyle = lineColor;
+  ctx.fill();
+
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = '#e8eef7';
+  ctx.stroke();
+
+  ctx.restore();
+
+  // Current temperature label
+  ctx.font = 'bold 15px Tahoma, Arial';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  ctx.fillStyle = textColor;
+
+  ctx.fillText(
+    values[values.length - 1].toFixed(1) + ' °C',
+    pad.left + 4,
+    2
+  );
 }
+
 function tick(){
  data.temp+=(Math.random()-.5)*.12;
  data.humidity+=(Math.random()-.5)*.35;
@@ -419,24 +560,50 @@ function tick(){
  data.current+=(Math.random()-.5)*.05;
 
  const ids={
-  temp:['temp','°C'],humidity:['humidity','%'],
-  incubator:['incubator','°C'],pressure:['pressure','bar'],
-  angle:['angle','°'],vibration:['vibration','mm/s'],
-  height:['height','mm'],current:['current','mA']
+  temp:['temp','°C'],
+  humidity:['humidity','%'],
+  incubator:['incubator','°C'],
+  pressure:['pressure','bar'],
+  angle:['angle','°'],
+  vibration:['vibration','mm/s'],
+  height:['height','mm'],
+  current:['current','mA']
  };
+
  Object.entries(ids).forEach(([key,[id,unit]])=>{
-  $(id).innerHTML=data[key].toFixed(1)+' <span class="unit">'+unit+'</span>';
+  $(id).innerHTML=
+   data[key].toFixed(1)+' <span class="unit">'+unit+'</span>';
  });
- history.push(data.temp);history.shift();
+
+ history.push(data.temp);
+ history.shift();
+
  drawChart();
+
  const now=new Date().toLocaleTimeString('fa-IR');
  $('clock').textContent=now;
  $('update').textContent='آخرین به‌روزرسانی: '+now;
 }
+
 document.querySelectorAll('.toggle').forEach(btn=>{
- btn.addEventListener('click',()=>btn.classList.toggle('on'));
+ btn.addEventListener('click',()=>{
+  btn.classList.toggle('on');
+ });
 });
-drawChart();tick();setInterval(tick,2000);
+
+drawChart();
+tick();
+setInterval(tick,2000);
+
+window.addEventListener('resize', drawChart);
+
+if('ResizeObserver' in window){
+  const chartPanel = document.querySelector('.chart');
+
+  if(chartPanel){
+    new ResizeObserver(() => drawChart()).observe(chartPanel);
+  }
+}
 </script>
 </body>
 </html>
