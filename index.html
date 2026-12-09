@@ -17,7 +17,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden}
 body{
  background:var(--bg);color:var(--text);
  font-family:Tahoma,Arial,sans-serif;
- font-size:13px;
+ font-size:20px;
 }
 .app{
  width:100vw;height:100vh;min-height:600px;
@@ -36,12 +36,12 @@ body{
  display:grid;place-items:center;
  background:#173d42;color:var(--green);font-size:24px;
 }
-.brand h1{font-size:17px;margin:0 0 5px}
-.brand small,.muted{color:var(--muted)}
+.brand h1{font-size:27px;margin:0 0 5px}
+.brand small,.muted{color:var(--muted);font-size:18px}
 .header-info{display:flex;align-items:center;gap:20px}
-.status{display:flex;align-items:center;gap:7px;color:var(--green)}
+.status{display:flex;align-items:center;gap:10px;color:var(--green);font-size:22px;font-weight:bold}
 .dot{width:8px;height:8px;background:var(--green);border-radius:50%}
-.clock{font-size:15px;font-weight:bold;direction:ltr}
+.clock{font-size:25px;font-weight:bold;direction:ltr}
 .summary{
  display:grid;grid-template-columns:repeat(4,1fr);
  gap:9px;height:82px;flex-shrink:0;
@@ -50,9 +50,9 @@ body{
  background:var(--panel);border:1px solid var(--border);
  border-radius:9px;min-width:0;
 }
-.summary .card{padding:10px 14px}
-.label{font-size:11px;color:var(--muted)}
-.value{font-size:25px;font-weight:bold;margin:7px 0 3px}
+.summary .card{padding:10px 16px}
+.label{font-size:19px;color:var(--muted)}
+.value{font-size:38px;font-weight:bold;margin:5px 0 2px}
 .green{color:var(--green)}
 .yellow{color:var(--yellow)}
 .red{color:var(--red)}
@@ -61,15 +61,15 @@ body{
  display:grid;grid-template-columns:1.12fr 1.45fr 1fr;
  grid-template-rows:1fr 1fr;gap:9px;
 }
-.panel{padding:12px;min-height:0;overflow:hidden}
+.panel{padding:14px;min-height:0;overflow:hidden}
 .panel-title{
- font-size:13px;font-weight:bold;
+ font-size:24px;font-weight:bold;
  display:flex;align-items:center;justify-content:space-between;
- margin-bottom:11px;
+ margin-bottom:12px;
 }
 .tag{
- padding:4px 8px;border-radius:5px;
- background:#183a35;color:var(--green);font-size:10px;
+ padding:6px 10px;border-radius:5px;
+ background:#183a35;color:var(--green);font-size:16px;font-weight:bold;
 }
 .sensors{
  grid-column:1;grid-row:1;
@@ -79,21 +79,21 @@ body{
 }
 .sensor{
  background:var(--panel2);border:1px solid var(--border);
- border-radius:7px;padding:10px;min-height:77px;
+ border-radius:7px;padding:10px 12px;min-height:82px;
 }
-.sensor-name{font-size:11px;color:var(--muted)}
-.sensor-value{font-size:21px;font-weight:bold;margin-top:9px}
-.unit{font-size:11px;color:var(--muted);font-weight:normal}
+.sensor-name{font-size:18px;color:var(--muted);line-height:1.25}
+.sensor-value{font-size:34px;font-weight:bold;margin-top:6px}
+.unit{font-size:18px;color:var(--muted);font-weight:normal}
 .equipment{grid-column:2;grid-row:1}
 .equipment-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .eq{
  display:flex;align-items:center;justify-content:space-between;
  gap:8px;background:var(--panel2);border-radius:7px;
- padding:11px;min-height:70px;border:1px solid var(--border);
+ padding:12px;min-height:78px;border:1px solid var(--border);
 }
-.eq-name{font-size:12px;font-weight:bold;margin-bottom:6px}
-.eq-desc{font-size:10px;color:var(--muted)}
-.eq-state{font-size:10px;color:var(--green);white-space:nowrap}
+.eq-name{font-size:20px;font-weight:bold;margin-bottom:7px}
+.eq-desc{font-size:16px;color:var(--muted)}
+.eq-state{font-size:17px;color:var(--green);white-space:nowrap;font-weight:bold}
 .chart{grid-column:3;grid-row:1}
 canvas{width:100%;height:calc(100% - 35px);display:block}
 .controls{grid-column:1;grid-row:2}
@@ -101,42 +101,42 @@ canvas{width:100%;height:calc(100% - 35px);display:block}
 .output{
  display:flex;justify-content:space-between;align-items:center;
  background:var(--panel2);border-radius:7px;padding:9px 11px;
- min-height:39px;
+ min-height:48px;
 }
-.output-name{font-size:11px}
+.output-name{font-size:19px;font-weight:bold}
 .toggle{
- width:37px;height:20px;border-radius:20px;
+ width:48px;height:26px;border-radius:20px;
  border:0;background:#475569;position:relative;cursor:pointer;
 }
 .toggle:after{
  content:"";position:absolute;top:3px;right:3px;
- width:14px;height:14px;border-radius:50%;
+ width:18px;height:18px;border-radius:50%;
  background:white;transition:.2s;
 }
 .toggle.on{background:var(--green)}
-.toggle.on:after{right:20px}
+.toggle.on:after{right:26px}
 .tests{grid-column:2;grid-row:2}
 .test{margin:13px 0 17px}
-.test-head{display:flex;justify-content:space-between;gap:8px;font-size:11px}
+.test-head{display:flex;justify-content:space-between;gap:8px;font-size:19px}
 .progress{
  height:7px;background:#26374c;border-radius:10px;
  overflow:hidden;margin-top:9px;
 }
 .progress i{display:block;height:100%;background:var(--green)}
-.test-info{font-size:10px;color:var(--muted);margin-top:5px}
+.test-info{font-size:17px;color:var(--muted);margin-top:6px}
 .alarms{grid-column:3;grid-row:2}
 .alarm{
  background:var(--panel2);border-radius:6px;
  padding:10px;margin-bottom:8px;
  border-right:3px solid var(--yellow);
- font-size:11px;line-height:1.9;
+ font-size:18px;line-height:1.6;
 }
 .alarm.critical{border-color:var(--red)}
-.alarm-time{color:var(--muted);font-size:10px}
+.alarm-time{color:var(--muted);font-size:15px;margin-top:3px}
 .footer{
  height:27px;flex-shrink:0;display:flex;
  justify-content:space-between;align-items:center;
- color:var(--muted);font-size:10px;padding:0 4px;
+ color:var(--muted);font-size:15px;padding:0 4px;
 }
 button{font-family:inherit;color:inherit}
 @media(max-width:1100px){
@@ -314,7 +314,7 @@ button{font-family:inherit;color:inherit}
    <button class="toggle" aria-label="تغییر وضعیت ارتعاش"></button>
   </div>
  </div>
- <div class="muted" style="font-size:10px;margin-top:10px">
+ <div class="muted" style="font-size:16px;margin-top:10px">
   کنترل خروجی‌ها در این نسخه نمایشی است.
  </div>
 </section>
@@ -393,8 +393,8 @@ function drawChart(){
   .getPropertyValue('--border').trim();
  const muted=getComputedStyle(document.body)
   .getPropertyValue('--muted').trim();
- ctx.strokeStyle=color;ctx.lineWidth=1;
- ctx.font='12px Tahoma';ctx.fillStyle=muted;
+ ctx.strokeStyle=color;ctx.lineWidth=2;
+ ctx.font='20px Tahoma';ctx.fillStyle=muted;
  for(let i=0;i<5;i++){
   const y=25+i*(h-55)/4;
   ctx.beginPath();ctx.moveTo(40,y);ctx.lineTo(w-12,y);ctx.stroke();
